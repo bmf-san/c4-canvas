@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "homepage": "https://bmf-san.github.io/c4-canvas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bmf-san/c4-canvas.git"
+  },
+  "bugs": "https://github.com/bmf-san/c4-canvas/issues",
   "description": "Draw C4 model diagrams in the browser and export them to PNG, SVG, Markdown (Mermaid), C4-PlantUML, Structurizr DSL and JSON.",
   "type": "module",
   "scripts": {

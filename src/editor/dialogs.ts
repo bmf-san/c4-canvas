@@ -238,6 +238,8 @@ const SHORTCUTS: Array<[string, MessageKey]> = [
   ['?', 'shortcut.help'],
 ];
 
+const REPOSITORY_URL = 'https://github.com/bmf-san/c4-canvas';
+
 function link(text: string, href: string): HTMLAnchorElement {
   return h('a', { text, attrs: { href, target: '_blank', rel: 'noopener noreferrer' } });
 }
@@ -278,6 +280,7 @@ export class HelpDialog {
             ' / ',
             link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'),
           ]),
+          h('p', { class: 'muted' }, [t('help.source'), ' ', link('github.com/bmf-san/c4-canvas', REPOSITORY_URL)]),
           h('p', { class: 'muted', text: t('help.version', { version: __APP_VERSION__ }) }),
         ]),
       ]),

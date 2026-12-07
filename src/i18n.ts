@@ -186,6 +186,7 @@ const ja = {
   'help.privacy':
     '図のデータは、このブラウザの中（ローカルストレージ）だけに保存します。サーバーには送りません。共有リンクは、図のデータを URL の # より後ろに入れたものです。',
   'help.version': 'バージョン {version}',
+  'help.source': 'ソースコードと不具合の報告：',
   'help.credits':
     'サンプルの図は、Simon Brown による C4 モデルの公式サイトにある「Internet Banking System」の例を、訳して配置を変えたものです（CC BY 4.0）。',
 
@@ -427,6 +428,7 @@ const en: Messages = {
   'help.privacy':
     'Your diagram is stored only in this browser (local storage) and is never sent to a server. A share link carries the diagram after the # in the URL.',
   'help.version': 'Version {version}',
+  'help.source': 'Source code and issues:',
   'help.credits':
     'The sample diagram is adapted (translated and re-laid out) from the Internet Banking System example by Simon Brown on the official C4 model website (CC BY 4.0).',
 

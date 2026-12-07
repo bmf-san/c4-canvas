@@ -2,6 +2,8 @@
 
 C4 モデルの図をブラウザで描いて、PNG・SVG・Markdown（Mermaid）・C4-PlantUML・Structurizr DSL・JSON で書き出すツールです。図のデータはブラウザの外に出ません。
 
+**https://bmf-san.github.io/c4-canvas/** で、インストールせずに使えます。
+
 [English](#english)
 
 ![C4 Canvas の画面](docs/screenshot.png)
@@ -95,6 +97,8 @@ npm run preview   # ビルドしたものを確かめる
 ---
 
 ## English
+
+**Try it at https://bmf-san.github.io/c4-canvas/** — no installation needed.
 
 C4 Canvas is a browser-based editor for [C4 model](https://c4model.com/) diagrams. Draw people, software systems, containers, components, boundaries and deployment nodes on a canvas with drag and drop, then export to PNG, SVG, Markdown (Mermaid), C4-PlantUML, Structurizr DSL or JSON. Your diagram never leaves your browser.
 
