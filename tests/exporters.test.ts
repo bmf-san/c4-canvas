@@ -80,6 +80,41 @@ describe('Mermaid', () => {
     expect(lines.indexOf('  Rel(a, b, "Asks")')).toBeLessThan(lines.indexOf('  Rel(b, a, "Replies")'));
   });
 
+  it('merges relationships in the same direction between two elements, which Mermaid would overwrite', () => {
+    const d = diagram([node('a', 'person', [0, 0, 100, 60]), node('b', 'system', [200, 0, 100, 60])], [
+      rel('r1', 'a', 'b', { description: 'Asks', technology: 'HTTPS' }),
+      rel('r2', 'b', 'a', { description: 'Replies' }),
+      rel('r3', 'a', 'b', { description: 'Pays', technology: 'HTTPS', bidirectional: true }),
+      rel('r4', 'a', 'b', { description: 'Signs in', technology: 'SAML' }),
+    ]);
+    const lines = toMermaid(d).split('\n');
+    const merged = lines.indexOf('  Rel(a, b, "Asks / Pays / Signs in", "HTTPS, SAML")');
+    expect(merged).toBeGreaterThan(0);
+    expect(lines[merged - 1]).toBe('  %% Merged 3 relationships: Mermaid draws only one per direction between two elements');
+    expect(lines).toContain('  Rel(b, a, "Replies")');
+    expect(lines.filter((l) => /^ {2}(Bi)?Rel\(a, b,/.test(l))).toHaveLength(1);
+
+    const both = diagram(d.nodes, [rel('r1', 'a', 'b', { description: 'Syncs', bidirectional: true }), rel('r2', 'a', 'b', { description: 'Backs up', bidirectional: true })]);
+    expect(toMermaid(both)).toContain('  BiRel(a, b, "Syncs / Backs up")');
+  });
+
+  it('writes the step numbers into the labels when a dynamic diagram repeats a pair, because C4Dynamic would renumber them', () => {
+    const nodes = [node('a', 'person', [0, 0, 100, 60]), node('b', 'container', [200, 0, 100, 60]), node('c', 'container', [400, 0, 100, 60])];
+    const d = diagram(nodes, [
+      rel('d3', 'a', 'b', { description: 'Merges it', order: 3 }),
+      rel('d1', 'a', 'b', { description: 'Opens a pull request', order: 1 }),
+      rel('d2', 'b', 'c', { description: 'Starts checks', order: 2 }),
+    ], { level: 'dynamic' });
+    const lines = toMermaid(d).split('\n');
+    expect(lines[0]).toBe('C4Container');
+    expect(lines[2]).toMatch(/^ {2}%% Not C4Dynamic: /);
+    expect(lines).toContain('  Rel(a, b, "1: Opens a pull request / 3: Merges it")');
+    expect(lines).toContain('  Rel(b, c, "2: Starts checks")');
+
+    const withComponent = diagram([...nodes, node('k', 'component', [600, 0, 100, 60])], d.relationships, { level: 'dynamic' });
+    expect(toMermaid(withComponent).split('\n')[0]).toBe('C4Component');
+  });
+
   it('leaves out groups with nothing inside, which Mermaid cannot parse, and keeps the title parsable', () => {
     const d = withComputedParents(
       diagram(

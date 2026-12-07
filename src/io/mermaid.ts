@@ -138,20 +138,63 @@ function maxShapesPerRow(d: Diagram, omitted: ReadonlySet<string>): { shapes: nu
   return { shapes: Math.min(shapes, 8), boundaries: Math.min(boundaries, 6) };
 }
 
+/** Mermaid keeps one relationship per direction between two elements: a later Rel or BiRel overwrites the earlier one. */
+function directionKey(r: Relationship): string {
+  return `${r.sourceId}\u0000${r.targetId}`;
+}
+
+function mergedRelationship(group: Relationship[], steps: Map<string, number> | undefined): Relationship {
+  const label = (r: Relationship): string => {
+    const step = steps?.get(r.id);
+    if (step === undefined) return r.description;
+    return r.description ? `${step}: ${r.description}` : String(step);
+  };
+  return {
+    ...group[0]!,
+    description: group.map(label).filter((text) => text !== '').join(' / '),
+    technology: [...new Set(group.map((r) => r.technology).filter((t) => t !== ''))].join(', '),
+    bidirectional: group.every((r) => r.bidirectional),
+  };
+}
+
 export function toMermaid(d: Diagram): string {
   const aliases = buildAliases(d);
-  const lines = [MERMAID_HEADER[d.level]];
+  const omitted = new Set<string>();
+  const elements = treeStatements(layoutTree(d), aliases, mermaidDialect, 1, omitted);
+  const relationships = orderedRelationships(d);
+  const isLeftOut = (r: Relationship) => omitted.has(r.sourceId) || omitted.has(r.targetId);
+  const groups = new Map<string, Relationship[]>();
+  for (const r of relationships) {
+    if (!isLeftOut(r)) groups.set(directionKey(r), [...(groups.get(directionKey(r)) ?? []), r]);
+  }
+  // C4Dynamic numbers the relationships in the order they are written, which skips steps once some are merged.
+  const stepsInLabels = d.level === 'dynamic' && [...groups.values()].some((group) => group.length > 1);
+  const steps = stepsInLabels ? dynamicIndexMap(d) : undefined;
+
+  const header = stepsInLabels ? (d.nodes.some((n) => n.type === 'component') ? 'C4Component' : 'C4Container') : MERMAID_HEADER[d.level];
+  const lines = [header];
   // The title runs to the end of the line, and Mermaid's lexer stops it at "#" and ";".
   const title = oneLine(d.title).replace(/#/g, '＃').replace(/;/g, '；');
   if (title) lines.push(`${mermaidDialect.indent}title ${title}`);
-  const omitted = new Set<string>();
-  lines.push(...treeStatements(layoutTree(d), aliases, mermaidDialect, 1, omitted));
-  const relationships = orderedRelationships(d);
+  if (stepsInLabels) {
+    lines.push(`${mermaidDialect.indent}${mermaidDialect.comment} Not C4Dynamic: the step numbers are in the labels, because C4Dynamic would renumber the merged relationships`);
+  }
+  lines.push(...elements);
   if (relationships.length > 0) lines.push('');
+  const written = new Set<string>();
   for (const r of relationships) {
-    const statement = relationshipStatement(r, aliases, mermaidDialect);
-    const leftOut = omitted.has(r.sourceId) || omitted.has(r.targetId);
-    lines.push(`${mermaidDialect.indent}${leftOut ? `${mermaidDialect.comment} Left out: ` : ''}${statement}`);
+    if (isLeftOut(r)) {
+      lines.push(`${mermaidDialect.indent}${mermaidDialect.comment} Left out: ${relationshipStatement(r, aliases, mermaidDialect)}`);
+      continue;
+    }
+    const key = directionKey(r);
+    if (written.has(key)) continue;
+    written.add(key);
+    const group = groups.get(key)!;
+    if (group.length > 1) {
+      lines.push(`${mermaidDialect.indent}${mermaidDialect.comment} Merged ${group.length} relationships: Mermaid draws only one per direction between two elements`);
+    }
+    lines.push(`${mermaidDialect.indent}${relationshipStatement(mergedRelationship(group, steps), aliases, mermaidDialect)}`);
   }
   const perRow = maxShapesPerRow(d, omitted);
   // Mermaid's defaults are 4 shapes and 2 boundaries per row.
