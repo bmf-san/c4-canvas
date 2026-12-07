@@ -1,0 +1,20 @@
+{
+  "name": "c4-canvas",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Draw C4 model diagrams in the browser and export them to PNG, SVG, Markdown (Mermaid), C4-PlantUML, Structurizr DSL and JSON.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
